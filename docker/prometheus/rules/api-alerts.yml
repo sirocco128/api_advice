@@ -1,0 +1,128 @@
+# ===================================================================
+# API Alert Rules for Trantech Bill Adv Send API
+# ===================================================================
+
+groups:
+  - name: api_alerts
+    rules:
+
+      # ===================================================================
+      # API AVAILABILITY ALERTS
+      # ===================================================================
+      - alert: APIDown
+        expr: up{job="trantech-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: trantech-api
+        annotations:
+          summary: "Trantech API is down"
+          description: "The Trantech Bill Adv Send API has been down for more than 1 minute."
+
+      # ===================================================================
+      # RESPONSE TIME ALERTS
+      # ===================================================================
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="trantech-api"}[5m])) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+          service: trantech-api
+        annotations:
+          summary: "High API response time"
+          description: "95th percentile response time is {{ $value }}s for more than 5 minutes."
+
+      - alert: VeryHighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="trantech-api"}[5m])) > 2.0
+        for: 2m
+        labels:
+          severity: critical
+          service: trantech-api
+        annotations:
+          summary: "Very high API response time"
+          description: "95th percentile response time is {{ $value }}s for more than 2 minutes."
+
+      # ===================================================================
+      # ERROR RATE ALERTS
+      # ===================================================================
+      - alert: HighErrorRate
+        expr: (rate(http_requests_total{job="trantech-api",status=~"5.."}[5m]) / rate(http_requests_total{job="trantech-api"}[5m])) > 0.01
+        for: 5m
+        labels:
+          severity: warning
+          service: trantech-api
+        annotations:
+          summary: "High API error rate"
+          description: "API error rate is {{ $value | humanizePercentage }} for more than 5 minutes."
+
+      - alert: VeryHighErrorRate
+        expr: (rate(http_requests_total{job="trantech-api",status=~"5.."}[5m]) / rate(http_requests_total{job="trantech-api"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          service: trantech-api
+        annotations:
+          summary: "Very high API error rate"
+          description: "API error rate is {{ $value | humanizePercentage }} for more than 2 minutes."
+
+      # ===================================================================
+      # REQUEST VOLUME ALERTS
+      # ===================================================================
+      - alert: LowRequestVolume
+        expr: rate(http_requests_total{job="trantech-api"}[5m]) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+          service: trantech-api
+        annotations:
+          summary: "Low API request volume"
+          description: "API request rate is {{ $value }} requests/second for more than 10 minutes."
+
+      - alert: HighRequestVolume
+        expr: rate(http_requests_total{job="trantech-api"}[5m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+          service: trantech-api
+        annotations:
+          summary: "High API request volume"
+          description: "API request rate is {{ $value }} requests/second for more than 5 minutes."
+
+      # ===================================================================
+      # AUTHENTICATION ALERTS
+      # ===================================================================
+      - alert: HighAuthenticationFailures
+        expr: rate(http_requests_total{job="trantech-api",endpoint="/api/auth/login",status="401"}[5m]) > 1
+        for: 3m
+        labels:
+          severity: warning
+          service: trantech-api
+          category: security
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Authentication failure rate is {{ $value }} failures/second for more than 3 minutes."
+
+      # ===================================================================
+      # BUSINESS LOGIC ALERTS
+      # ===================================================================
+      - alert: HighCancellationRate
+        expr: rate(http_requests_total{job="trantech-api",endpoint="/api/bill-adv-send/cancel-item",status="200"}[10m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          service: trantech-api
+          category: business
+        annotations:
+          summary: "High bill cancellation rate"
+          description: "Bill cancellation rate is {{ $value }} cancellations/second for more than 5 minutes."
+
+      - alert: DatabaseConnectionErrors
+        expr: rate(http_requests_total{job="trantech-api",status="500"}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+          service: trantech-api
+          category: database
+        annotations:
+          summary: "Database connection errors detected"
+          description: "Database connection error rate is {{ $value }} errors/second for more than 2 minutes."

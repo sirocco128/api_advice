@@ -1,0 +1,93 @@
+{
+    "name": "trantech-bill-adv-send-api",
+    "version": "3.0.1",
+    "description": "Trantech Bill Adv Send API - Enterprise REST API for bill and box receipt management",
+    "main": "src/server.js",
+    "scripts": {
+        "start": "node src/server.js",
+        "dev": "nodemon src/server.js",
+        "test": "jest",
+        "test:unit": "jest --testPathPattern=tests/unit",
+        "test:integration": "jest --testPathPattern=tests/integration",
+        "test:coverage": "jest --coverage",
+        "lint": "eslint src/ tests/",
+        "lint:fix": "eslint src/ tests/ --fix",
+        "docs": "swagger-jsdoc -d docs/swagger.js src/routes/*.js -o docs/api/swagger.json",
+        "migrate": "node scripts/migrate.js",
+        "seed": "node scripts/seed.js"
+    },
+    "keywords": [
+        "api",
+        "rest",
+        "nodejs",
+        "express",
+        "mysql",
+        "jwt",
+        "docker",
+        "enterprise"
+    ],
+    "author": "Trantech Development Team",
+    "license": "MIT",
+    "dependencies": {
+        "express": "^4.19.2",
+        "mysql2": "^3.6.5",
+        "jsonwebtoken": "^9.0.2",
+        "bcryptjs": "^2.4.3",
+        "cors": "^2.8.5",
+        "helmet": "^7.1.0",
+        "express-rate-limit": "^7.1.5",
+        "express-validator": "^7.0.1",
+        "winston": "^3.11.0",
+        "winston-daily-rotate-file": "^4.7.1",
+        "dotenv": "^16.3.1",
+        "compression": "^1.7.4",
+        "morgan": "^1.10.0",
+        "joi": "^17.11.0",
+        "uuid": "^9.0.1",
+        "moment": "^2.29.4",
+        "axios": "^1.6.2",
+        "prom-client": "^15.1.0"
+    },
+    "devDependencies": {
+        "nodemon": "^3.0.2",
+        "jest": "^29.7.0",
+        "supertest": "^6.3.3",
+        "eslint": "^8.55.0",
+        "eslint-config-standard": "^17.1.0",
+        "eslint-plugin-import": "^2.29.0",
+        "eslint-plugin-node": "^11.1.0",
+        "eslint-plugin-promise": "^6.1.1",
+        "swagger-jsdoc": "^6.2.8",
+        "swagger-ui-express": "^5.0.0"
+    },
+    "engines": {
+        "node": ">=18.0.0",
+        "npm": ">=9.0.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/poramettong128/trantech_api.git"
+    },
+    "jest": {
+        "testEnvironment": "node",
+        "coverageDirectory": "coverage",
+        "collectCoverageFrom": [
+            "src/**/*.js",
+            "!src/server.js"
+        ],
+        "testMatch": [
+            "**/tests/**/*.test.js"
+        ]
+    },
+    "eslintConfig": {
+        "extends": ["standard"],
+        "env": {
+            "node": true,
+            "jest": true
+        },
+        "rules": {
+            "no-console": "warn",
+            "no-unused-vars": "error"
+        }
+    }
+}

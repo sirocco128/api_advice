@@ -1,0 +1,87 @@
+# ===================================================================
+# Development Docker Compose Configuration
+# Purpose: Local development with hot reload and debugging
+# ===================================================================
+
+version: '3.9'
+
+networks:
+  dev-network:
+    driver: bridge
+
+volumes:
+  mysql-dev-data:
+    driver: local
+
+services:
+
+  # ==================================================================
+  # DATABASE (Development)
+  # ==================================================================
+  mysql-dev:
+    image: mysql:8.0
+    container_name: mysql-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-DevPass123}
+      MYSQL_DATABASE: ${DB_NAME_BUSINESS:-trantech_advice}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      - mysql-dev-data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - dev-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================================================================
+  # API APPLICATION (Development)
+  # ==================================================================
+  api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: api-dev
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: mysql-dev
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ${DB_PASS:-DevPass123}
+      DB_NAME_API: ${DB_NAME_API:-api_bill_adv_send_prod}
+      DB_NAME_BUSINESS: ${DB_NAME_BUSINESS:-trantech_advice}
+      JWT_SECRET: ${JWT_SECRET:-DevSecretKey123}
+    volumes:
+      - .:/app:cached
+      - /app/node_modules
+      - ./logs:/app/logs
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Debug port
+    networks:
+      - dev-network
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+    command: npm run dev
+
+  # ==================================================================
+  # REDIS (Development)
+  # ==================================================================
+  redis-dev:
+    image: redis:7-alpine
+    container_name: redis-dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - dev-network

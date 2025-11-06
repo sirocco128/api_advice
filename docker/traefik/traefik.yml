@@ -1,0 +1,68 @@
+# ===================================================================
+# Traefik Configuration - SSL Termination & Reverse Proxy
+# ===================================================================
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+# ===================================================================
+# API AND DASHBOARD
+# ===================================================================
+api:
+  dashboard: true
+  insecure: true
+
+# ===================================================================
+# ENTRY POINTS
+# ===================================================================
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+  websecure:
+    address: ":443"
+
+# ===================================================================
+# DOCKER PROVIDER
+# ===================================================================
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: traefik-network
+
+# ===================================================================
+# SSL CERTIFICATE RESOLVER
+# ===================================================================
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: admin@trantech.co.th
+      storage: /letsencrypt/acme.json
+      httpChallenge:
+        entryPoint: web
+
+# ===================================================================
+# LOGGING
+# ===================================================================
+log:
+  level: INFO
+
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+  format: json
+
+# ===================================================================
+# METRICS
+# ===================================================================
+metrics:
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true

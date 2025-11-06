@@ -1,0 +1,31 @@
+# Logs directory
+logs/
+
+# Environment variables
+.env
+
+# SSL certificates
+docker/traefik/acme.json
+
+# Docker volumes
+**/data/
+
+# Backup files
+backups/
+*.sql
+*.sql.gz
+
+# Node modules
+node_modules/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
