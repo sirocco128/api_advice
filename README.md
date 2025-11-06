@@ -230,6 +230,15 @@ find ./logs -name "*.log" -mtime +30 -delete
 - Adjust MySQL configuration in `docker/mysql/my.cnf`
 - Scale services using `docker-compose up --scale api=3`
 
+## 📋 เอกสารประกอบ
+
+- [📖 คู่มือการใช้งาน (User Manual)](USER_MANUAL.md) - คู่มือครบถ้วนสำหรับผู้ใช้งาน
+- [🚀 Quick Start Guide](QUICK_START.md) - เริ่มต้นใช้งานใน 5 นาที
+- [📋 Software Requirements Specification (SRS)](SRS_DOCUMENT.md) - ข้อกำหนดระบบ
+- [🏗️ Project Structure Documentation](PROJECT_STRUCTURE.md) - โครงสร้างโปรเจค
+- [🔌 API Documentation](API_DOCUMENTATION.md) - เอกสาร API
+- [🚀 Production Deployment Guide](PRODUCTION_DEPLOYMENT.md) - คู่มือ deploy สำหรับ production
+
 ### Contact
 - Email: support@trantech.co.th
 - Documentation: Internal wiki
