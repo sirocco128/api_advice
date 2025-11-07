@@ -1,4 +1,4 @@
-# Trantech Bill Adv Send API - Production Deployment Guide
+f# Trantech Bill Adv Send API - Production Deployment Guide
 
 ## 🚀 Quick Deployment
 
@@ -240,7 +240,7 @@ find ./logs -name "*.log" -mtime +30 -delete
 - [🚀 Production Deployment Guide](PRODUCTION_DEPLOYMENT.md) - คู่มือ deploy สำหรับ production
 
 ### Contact
-- Email: support@trantech.co.th
+- Email: poramet@trantech.co.th
 - Documentation: Internal wiki
 - Emergency: Check runbook procedures
 
